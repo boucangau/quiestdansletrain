@@ -1,0 +1,652 @@
+:root {
+    --primary-color: #3498db;
+    --secondary-color: #e74c3c;
+    --success-color: #2ecc71;
+    --warning-color: #f39c12;
+    --train-color: #34495e;
+    --track-color: #7f8c8d;
+    --platform-color: #95a5a6;
+    --hotel-color: #e67e22;
+    --avatar-male: #3498db;
+    --avatar-female: #e74c3c;
+    --text-light: #ffffff;
+    --text-dark: #2c3e50;
+    --shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--text-light);
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* Zone du train et paysages */
+.train-world {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.timeline-container {
+    height: 30px;
+    background: var(--track-color);
+    border-radius: 15px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.timeline-progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+    border-radius: 15px;
+    width: 0%;
+    transition: width 0.3s ease;
+    position: relative;
+}
+
+.timeline-progress::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+}
+
+.station-marker {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    background: var(--success-color);
+    border-radius: 50%;
+    border: 3px solid white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 2;
+}
+
+.station-marker:hover {
+    transform: translateY(-50%) scale(1.2);
+    background: var(--warning-color);
+}
+
+.station-marker.active {
+    background: var(--warning-color);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-50%) scale(1.1); }
+    100% { transform: translateY(-50%) scale(1); }
+}
+
+.landscape-container {
+    height: 400px;
+    position: relative;
+    background: linear-gradient(to bottom, #87CEEB, #98FB98);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 3px solid rgba(255,255,255,0.5);
+}
+
+.train-track {
+    position: absolute;
+    bottom: 100px;
+    width: 100%;
+    height: 10px;
+    background: var(--track-color);
+    background-image: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 10px,
+        rgba(255,255,255,0.3) 10px,
+        rgba(255,255,255,0.3) 20px
+    );
+}
+
+.train {
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    width: 200px;
+    height: 80px;
+    background: var(--train-color);
+    border-radius: 10px 10px 0 0;
+    transition: left 0.1s linear;
+    z-index: 10;
+    border: 3px solid #2c3e50;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.train::before {
+    content: '🚂';
+    position: absolute;
+    left: -30px;
+    top: 20px;
+    font-size: 24px;
+}
+
+.train-windows {
+    display: flex;
+    padding: 10px;
+    gap: 5px;
+}
+
+.train-window {
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+    border-radius: 5px;
+    border: 1px solid #95a5a6;
+}
+
+.train-seats {
+    display: flex;
+    position: absolute;
+    top: -40px;
+    left: 10px;
+    gap: 10px;
+}
+
+.seat {
+    width: 40px;
+    height: 40px;
+    border: 2px dashed #ccc;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.8);
+    transition: all 0.3s ease;
+}
+
+.seat.occupied {
+    border-style: solid;
+    border-color: var(--primary-color);
+    background: rgba(52, 152, 219, 0.1);
+    transform: scale(1.05);
+}
+
+.station {
+    position: absolute;
+    bottom: 110px;
+    right: 50px;
+    width: 120px;
+    height: 80px;
+    background: var(--platform-color);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    border: 2px solid #7f8c8d;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.station::before {
+    content: '🏢';
+    margin-right: 5px;
+}
+
+.hotel {
+    position: absolute;
+    bottom: 110px;
+    left: 50px;
+    width: 100px;
+    height: 100px;
+    background: var(--hotel-color);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    border: 2px solid #d35400;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.hotel::before {
+    content: '🏨';
+    margin-right: 5px;
+}
+
+/* Avatars */
+.avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: grab;
+    transition: all 0.3s ease;
+    position: absolute;
+    z-index: 20;
+    user-select: none;
+    border: 3px solid transparent;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+.avatar:active {
+    cursor: grabbing;
+}
+
+.avatar.male {
+    background: var(--avatar-male);
+    border-color: #2980b9;
+}
+
+.avatar.female {
+    background: var(--avatar-female);
+    border-color: #c0392b;
+}
+
+.avatar.dragging {
+    opacity: 0.8;
+    transform: scale(1.1);
+    z-index: 100;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+}
+
+.avatar-state {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 2px solid currentColor;
+}
+
+.avatar[data-state="train"] .avatar-state {
+    color: var(--primary-color);
+}
+
+.avatar[data-state="platform"] .avatar-state {
+    color: var(--success-color);
+}
+
+.avatar[data-state="hotel"] .avatar-state {
+    color: var(--hotel-color);
+}
+
+/* Panneau de contrôle */
+.control-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    min-width: 60px;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #2980b9;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: var(--success-color);
+    color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+    background: #27ae60;
+    transform: translateY(-2px);
+}
+
+.btn-warning {
+    background: var(--warning-color);
+    color: white;
+}
+
+.btn-warning:hover:not(:disabled) {
+    background: #e67e22;
+    transform: translateY(-2px);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.avatar-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background: white;
+}
+
+.avatar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.avatar-item:hover {
+    background: #f8f9fa;
+}
+
+.avatar-item:last-child {
+    border-bottom: none;
+}
+
+.avatar-preview {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: white;
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+}
+
+.system-status {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.system-status h3 {
+    margin-bottom: 10px;
+    color: var(--primary-color);
+}
+
+.instructions {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid var(--warning-color);
+    font-size: 14px;
+}
+
+.instructions h3 {
+    margin-bottom: 10px;
+    color: var(--warning-color);
+}
+
+.instructions ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.instructions li {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Menu contextuel */
+.context-menu {
+    position: fixed;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    z-index: 1000;
+    display: none;
+    min-width: 200px;
+    border: 1px solid #ddd;
+}
+
+.context-menu-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    transition: background 0.3s ease;
+}
+
+.context-menu-item:hover {
+    background: #f8f9fa;
+}
+
+.context-menu-item:last-child {
+    border-bottom: none;
+}
+
+.context-menu-item:active {
+    background: var(--primary-color);
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .control-panel {
+        order: -1;
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    h1 {
+        font-size: 2rem;
+    }
+    
+    header p {
+        font-size: 1rem;
+    }
+    
+    .landscape-container {
+        height: 300px;
+    }
+    
+    .train {
+        width: 150px;
+        height: 60px;
+    }
+    
+    .train::before {
+        left: -25px;
+        font-size: 20px;
+    }
+    
+    .avatar {
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+    }
+    
+    .station, .hotel {
+        transform: scale(0.9);
+    }
+    
+    .controls {
+        justify-content: center;
+    }
+    
+    .btn {
+        flex: 1;
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+    
+    .train-world {
+        padding: 15px;
+    }
+    
+    .landscape-container {
+        height: 250px;
+    }
+    
+    .train {
+        width: 120px;
+        height: 50px;
+        bottom: 50px;
+    }
+    
+    .train-seats {
+        top: -30px;
+    }
+    
+    .seat {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+    
+    .station, .hotel {
+        transform: scale(0.8);
+    }
+}
+
+/* Accessibilité */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Focus visible pour l'accessibilité */
+.btn:focus-visible,
+.avatar-item:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+/* Mode sommeil pour économie d'énergie */
+@media (prefers-color-scheme: dark) {
+    .train-world,
+    .control-panel {
+        background: rgba(30, 30, 30, 0.95);
+        color: white;
+    }
+    
+    .avatar-list {
+        background: #2c3e50;
+        border-color: #34495e;
+    }
+    
+    .avatar-item {
+        border-color: #34495e;
+    }
+    
+    .avatar-item:hover {
+        background: #34495e;
+    }
+    
+    .system-status {
+        background: #2c3e50;
+    }
+    
+    .instructions {
+        background: #34495e;
+    }
+}
+
+/* Impression */
+@media print {
+    .controls,
+    .context-menu {
+        display: none !important;
+    }
+    
+    .train-world,
+    .control-panel {
+        background: white;
+        box-shadow: none;
+    }
+}

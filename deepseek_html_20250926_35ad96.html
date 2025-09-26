@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train de Vie - Gestion d'Avatars</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --train-color: #34495e;
+            --track-color: #7f8c8d;
+            --platform-color: #95a5a6;
+            --hotel-color: #e67e22;
+            --avatar-male: #3498db;
+            --avatar-female: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Zone du train et paysages */
+        .train-world {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-container {
+            height: 30px;
+            background: var(--track-color);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 15px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .station-marker {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--success-color);
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .landscape-container {
+            height: 400px;
+            position: relative;
+            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .train-track {
+            position: absolute;
+            bottom: 100px;
+            width: 100%;
+            height: 10px;
+            background: var(--track-color);
+        }
+
+        .train {
+            position: absolute;
+            bottom: 60px;
+            left: 0;
+            width: 200px;
+            height: 80px;
+            background: var(--train-color);
+            border-radius: 10px 10px 0 0;
+            transition: left 0.1s linear;
+            z-index: 10;
+        }
+
+        .train-windows {
+            display: flex;
+            padding: 10px;
+            gap: 5px;
+        }
+
+        .train-window {
+            width: 30px;
+            height: 30px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+
+        .train-seats {
+            display: flex;
+            position: absolute;
+            top: -40px;
+            left: 10px;
+            gap: 10px;
+        }
+
+        .seat {
+            width: 40px;
+            height: 40px;
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .seat.occupied {
+            border-style: solid;
+            border-color: var(--primary-color);
+        }
+
+        .station {
+            position: absolute;
+            bottom: 110px;
+            right: 50px;
+            width: 120px;
+            height: 80px;
+            background: var(--platform-color);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .hotel {
+            position: absolute;
+            bottom: 110px;
+            left: 50px;
+            width: 100px;
+            height: 100px;
+            background: var(--hotel-color);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Avatars */
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: grab;
+            transition: all 0.3s ease;
+            position: absolute;
+            z-index: 20;
+            user-select: none;
+        }
+
+        .avatar.male {
+            background: var(--avatar-male);
+        }
+
+        .avatar.female {
+            background: var(--avatar-female);
+        }
+
+        .avatar.dragging {
+            opacity: 0.7;
+            transform: scale(1.1);
+        }
+
+        .avatar-state {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Panneau de contrôle */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .avatar-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .avatar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+
+        .avatar-item:hover {
+            background: #f5f5f5;
+        }
+
+        .avatar-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: white;
+        }
+
+        /* Menu contextuel */
+        .context-menu {
+            position: fixed;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+        }
+
+        .context-menu-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .context-menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .context-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .landscape-container {
+                height: 300px;
+            }
+            
+            .train {
+                width: 150px;
+                height: 60px;
+            }
+            
+            .avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚂 Train de Vie</h1>
+            <p>Gérez le mouvement de vos avatars entre le train, les gares et les hôtels</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Zone principale du train -->
+            <div class="train-world">
+                <!-- Timeline -->
+                <div class="timeline-container">
+                    <div class="timeline-progress" id="timelineProgress"></div>
+                    <div class="station-marker" style="left: 20%;" data-station="0"></div>
+                    <div class="station-marker" style="left: 40%;" data-station="1"></div>
+                    <div class="station-marker" style="left: 60%;" data-station="2"></div>
+                    <div class="station-marker" style="left: 80%;" data-station="3"></div>
+                </div>
+
+                <!-- Paysage et train -->
+                <div class="landscape-container" id="landscape">
+                    <div class="train-track"></div>
+                    
+                    <div class="train" id="train">
+                        <div class="train-windows">
+                            <div class="train-window"></div>
+                            <div class="train-window"></div>
+                            <div class="train-window"></div>
+                        </div>
+                        <div class="train-seats" id="trainSeats">
+                            <!-- Les places seront générées dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <div class="station" id="station">Gare</div>
+                    <div class="hotel" id="hotel">Hôtel</div>
+                    
+                    <!-- Les avatars seront ajoutés dynamiquement ici -->
+                </div>
+            </div>
+
+            <!-- Panneau de contrôle -->
+            <div class="control-panel">
+                <div class="controls">
+                    <button class="btn btn-primary" id="playPauseBtn">⏸️ Pause</button>
+                    <button class="btn btn-success" id="nextStationBtn">⏭️ Station Suivante</button>
+                    <select class="btn" id="speedSelect">
+                        <option value="0.5">x0.5</option>
+                        <option value="1" selected>x1</option>
+                        <option value="2">x2</option>
+                    </select>
+                    <button class="btn btn-warning" id="resetBtn">🔄 Reset</button>
+                </div>
+
+                <h3>Avatars disponibles</h3>
+                <div class="avatar-list" id="avatarList">
+                    <!-- Liste générée dynamiquement -->
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <h3>État du système</h3>
+                    <div id="systemStatus">
+                        Train à la gare: <span id="currentStation">-</span><br>
+                        Avatars dans le train: <span id="trainCount">0</span>/7<br>
+                        Avatars à l'hôtel: <span id="hotelCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu contextuel -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" data-action="embark">Embarquer dans le train</div>
+        <div class="context-menu-item" data-action="disembark">Descendre à la gare</div>
+        <div class="context-menu-item" data-action="hotel">Envoyer à l'hôtel</div>
+    </div>
+
+    <script>
+        // État global de l'application
+        const state = {
+            // Configuration du train
+            train: {
+                position: 0, // 0-100%
+                isMoving: false,
+                speed: 1, // 0.5, 1, 2
+                currentStation: null,
+                nextStation: 0,
+                stations: [
+                    { id: 0, name: "Gare Verte", position: 20, stopDuration: 5 },
+                    { id: 1, name: "Gare Bleue", position: 40, stopDuration: 5 },
+                    { id: 2, name: "Gare Rouge", position: 60, stopDuration: 5 },
+                    { id: 3, name: "Gare Jaune", position: 80, stopDuration: 5 }
+                ]
+            },
+            
+            // Avatars
+            avatars: [
+                { id: 1, name: "Marie", gender: "female", state: "platform", location: "station", emoji: "👩" },
+                { id: 2, name: "Pierre", gender: "male", state: "platform", location: "station", emoji: "👨" },
+                { id: 3, name: "Sophie", gender: "female", state: "platform", location: "station", emoji: "👧" },
+                { id: 4, name: "Luc", gender: "male", state: "platform", location: "station", emoji: "👦" },
+                { id: 5, name: "Élise", gender: "female", state: "platform", location: "station", emoji: "👩‍💼" },
+                { id: 6, name: "Thomas", gender: "male", state: "platform", location: "station", emoji: "👨‍💼" },
+                { id: 7, name: "Alice", gender: "female", state: "platform", location: "station", emoji: "👩‍🎓" }
+            ],
+            
+            // Capacités
+            trainCapacity: 7,
+            hotelCapacity: 10,
+            
+            // Éléments DOM
+            dom: {
+                train: null,
+                timelineProgress: null,
+                playPauseBtn: null,
+                nextStationBtn: null,
+                speedSelect: null,
+                avatarList: null,
+                trainSeats: null,
+                contextMenu: null
+            },
+            
+            // Animation
+            animationId: null,
+            lastUpdate: null
+        };
+
+        // Initialisation
+        function init() {
+            // Références DOM
+            state.dom.train = document.getElementById('train');
+            state.dom.timelineProgress = document.getElementById('timelineProgress');
+            state.dom.playPauseBtn = document.getElementById('playPauseBtn');
+            state.dom.nextStationBtn = document.getElementById('nextStationBtn');
+            state.dom.speedSelect = document.getElementById('speedSelect');
+            state.dom.avatarList = document.getElementById('avatarList');
+            state.dom.trainSeats = document.getElementById('trainSeats');
+            state.dom.contextMenu = document.getElementById('contextMenu');
+
+            // Événements
+            state.dom.playPauseBtn.addEventListener('click', toggleTrainMovement);
+            state.dom.nextStationBtn.addEventListener('click', moveToNextStation);
+            state.dom.speedSelect.addEventListener('change', changeSpeed);
+            document.getElementById('resetBtn').addEventListener('click', resetSystem);
+            document.addEventListener('click', closeContextMenu);
+            
+            // Créer les places dans le train
+            createTrainSeats();
+            
+            // Initialiser les avatars
+            renderAvatars();
+            updateAvatarList();
+            
+            // Démarrer l'animation
+            state.lastUpdate = performance.now();
+            animate();
+            
+            // Démarrer le train
+            state.train.isMoving = true;
+            updateButtonText();
+        }
+
+        // Boucle d'animation principale
+        function animate(currentTime) {
+            const deltaTime = (currentTime - state.lastUpdate) / 1000;
+            state.lastUpdate = currentTime;
+            
+            if (state.train.isMoving) {
+                updateTrainPosition(deltaTime);
+            }
+            
+            updateUI();
+            state.animationId = requestAnimationFrame(animate);
+        }
+
+        // Mettre à jour la position du train
+        function updateTrainPosition(deltaTime) {
+            // Vitesse de base: 1% par seconde, modifiée par le multiplicateur
+            const speed = 1 * state.train.speed;
+            state.train.position += speed * deltaTime;
+            
+            // Vérifier si on arrive à une station
+            const nextStation = state.train.stations[state.train.nextStation];
+            if (nextStation && state.train.position >= nextStation.position) {
+                arriveAtStation(nextStation);
+            }
+            
+            // Boucler à 100%
+            if (state.train.position >= 100) {
+                state.train.position = 0;
+                state.train.nextStation = 0;
+            }
+            
+            // Mettre à jour la position visuelle du train
+            state.dom.train.style.left = `calc(${state.train.position}% - 200px)`;
+            state.dom.timelineProgress.style.width = `${state.train.position}%`;
+        }
+
+        // Arrivée à une station
+        function arriveAtStation(station) {
+            state.train.isMoving = false;
+            state.train.currentStation = station;
+            state.train.nextStation = (station.id + 1) % state.train.stations.length;
+            
+            // Mettre à jour l'interface
+            updateButtonText();
+            document.getElementById('currentStation').textContent = station.name;
+            
+            // Repartir après la durée d'arrêt
+            setTimeout(() => {
+                if (state.train.currentStation === station) {
+                    state.train.isMoving = true;
+                    state.train.currentStation = null;
+                    updateButtonText();
+                }
+            }, station.stopDuration * 1000);
+        }
+
+        // Déplacer vers la prochaine station
+        function moveToNextStation() {
+            if (state.train.currentStation) return;
+            
+            const nextStation = state.train.stations[state.train.nextStation];
+            state.train.position = nextStation.position - 1;
+            arriveAtStation(nextStation);
+        }
+
+        // Contrôles du train
+        function toggleTrainMovement() {
+            state.train.isMoving = !state.train.isMoving;
+            updateButtonText();
+        }
+
+        function changeSpeed() {
+            state.train.speed = parseFloat(state.dom.speedSelect.value);
+        }
+
+        function updateButtonText() {
+            state.dom.playPauseBtn.textContent = state.train.isMoving ? '⏸️ Pause' : '▶️ Play';
+            state.dom.nextStationBtn.disabled = state.train.isMoving;
+        }
+
+        // Gestion des avatars
+        function renderAvatars() {
+            const landscape = document.getElementById('landscape');
+            
+            // Supprimer les avatars existants
+            document.querySelectorAll('.avatar').forEach(avatar => avatar.remove());
+            
+            // Ajouter les avatars à leurs positions
+            state.avatars.forEach(avatar => {
+                const avatarElement = document.createElement('div');
+                avatarElement.className = `avatar ${avatar.gender}`;
+                avatarElement.innerHTML = avatar.emoji;
+                avatarElement.setAttribute('data-avatar-id', avatar.id);
+                avatarElement.setAttribute('title', `${avatar.name} (${getStateText(avatar.state)})`);
+                
+                // Positionner l'avatar
+                positionAvatar(avatarElement, avatar);
+                
+                // Événements
+                avatarElement.addEventListener('mousedown', startDrag);
+                avatarElement.addEventListener('touchstart', startDragTouch);
+                avatarElement.addEventListener('contextmenu', showContextMenu);
+                
+                // Indicateur d'état
+                const stateIndicator = document.createElement('div');
+                stateIndicator.className = 'avatar-state';
+                stateIndicator.textContent = getStateIcon(avatar.state);
+                avatarElement.appendChild(stateIndicator);
+                
+                landscape.appendChild(avatarElement);
+            });
+        }
+
+        function positionAvatar(element, avatar) {
+            let left, bottom;
+            
+            switch (avatar.location) {
+                case 'train':
+                    // Positionner dans le train (réparti sur les sièges)
+                    const seatIndex = state.avatars.filter(a => a.location === 'train').indexOf(avatar);
+                    left = 50 + (seatIndex * 60);
+                    bottom = 120;
+                    break;
+                case 'hotel':
+                    left = 100;
+                    bottom = 120;
+                    break;
+                case 'station':
+                default:
+                    left = window.innerWidth * 0.7;
+                    bottom = 120;
+                    break;
+            }
+            
+            element.style.left = `${left}px`;
+            element.style.bottom = `${bottom}px`;
+        }
+
+        function getStateText(state) {
+            switch (state) {
+                case 'train': return 'À bord';
+                case 'platform': return 'À quai';
+                case 'hotel': return 'À l\'hôtel';
+                default: return state;
+            }
+        }
+
+        function getStateIcon(state) {
+            switch (state) {
+                case 'train': return '💼';
+                case 'platform': return '😊';
+                case 'hotel': return '🏨';
+                default: return '❓';
+            }
+        }
+
+        function updateAvatarList() {
+            state.dom.avatarList.innerHTML = '';
+            
+            state.avatars.forEach(avatar => {
+                const item = document.createElement('div');
+                item.className = 'avatar-item';
+                item.innerHTML = `
+                    <div class="avatar-preview ${avatar.gender}">${avatar.emoji}</div>
+                    <div>
+                        <strong>${avatar.name}</strong><br>
+                        <small>${getStateText(avatar.state)}</small>
+                    </div>
+                `;
+                item.addEventListener('click', () => focusAvatar(avatar.id));
+                state.dom.avatarList.appendChild(item);
+            });
+        }
+
+        function focusAvatar(avatarId) {
+            // Mettre en évidence l'avatar dans la scène
+            const avatarElement = document.querySelector(`[data-avatar-id="${avatarId}"]`);
+            if (avatarElement) {
+                avatarElement.style.transform = 'scale(1.2)';
+                avatarElement.style.zIndex = '100';
+                setTimeout(() => {
+                    avatarElement.style.transform = '';
+                    avatarElement.style.zIndex = '';
+                }, 2000);
+            }
+        }
+
+        // Drag & Drop
+        let draggedAvatar = null;
+        let dragOffset = { x: 0, y: 0 };
+
+        function startDrag(e) {
+            e.preventDefault();
+            const avatarId = parseInt(e.currentTarget.getAttribute('data-avatar-id'));
+            draggedAvatar = state.avatars.find(a => a.id === avatarId);
+            
+            if (draggedAvatar) {
+                dragOffset.x = e.clientX - e.currentTarget.getBoundingClientRect().left;
+                dragOffset.y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+                
+                e.currentTarget.classList.add('dragging');
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', endDrag);
+            }
+        }
+
+        function startDragTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const avatarId = parseInt(e.currentTarget.getAttribute('data-avatar-id'));
+            draggedAvatar = state.avatars.find(a => a.id === avatarId);
+            
+            if (draggedAvatar) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                dragOffset.x = touch.clientX - rect.left;
+                dragOffset.y = touch.clientY - rect.top;
+                
+                e.currentTarget.classList.add('dragging');
+                document.addEventListener('touchmove', dragTouch);
+                document.addEventListener('touchend', endDrag);
+            }
+        }
+
+        function drag(e) {
+            if (!draggedAvatar) return;
+            
+            const avatarElement = document.querySelector(`[data-avatar-id="${draggedAvatar.id}"]`);
+            const landscapeRect = document.getElementById('landscape').getBoundingClientRect();
+            
+            const x = e.clientX - landscapeRect.left - dragOffset.x;
+            const y = e.clientY - landscapeRect.top - dragOffset.y;
+            
+            avatarElement.style.left = `${x}px`;
+            avatarElement.style.bottom = `${landscapeRect.height - y}px`;
+        }
+
+        function dragTouch(e) {
+            if (!draggedAvatar) return;
+            
+            const touch = e.touches[0];
+            const avatarElement = document.querySelector(`[data-avatar-id="${draggedAvatar.id}"]`);
+            const landscapeRect = document.getElementById('landscape').getBoundingClientRect();
+            
+            const x = touch.clientX - landscapeRect.left - dragOffset.x;
+            const y = touch.clientY - landscapeRect.top - dragOffset.y;
+            
+            avatarElement.style.left = `${x}px`;
+            avatarElement.style.bottom = `${landscapeRect.height - y}px`;
+        }
+
+        function endDrag(e) {
+            if (!draggedAvatar) return;
+            
+            const avatarElement = document.querySelector(`[data-avatar-id="${draggedAvatar.id}"]`);
+            avatarElement.classList.remove('dragging');
+            
+            // Vérifier la zone de dépôt
+            const rect = avatarElement.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const trainRect = document.getElementById('train').getBoundingClientRect();
+            const hotelRect = document.getElementById('hotel').getBoundingClientRect();
+            const stationRect = document.getElementById('station').getBoundingClientRect();
+            
+            if (isPointInRect(centerX, centerY, trainRect)) {
+                embarkAvatar(draggedAvatar.id);
+            } else if (isPointInRect(centerX, centerY, hotelRect)) {
+                sendToHotel(draggedAvatar.id);
+            } else if (isPointInRect(centerX, centerY, stationRect)) {
+                disembarkAvatar(draggedAvatar.id);
+            } else {
+                // Revenir à la position d'origine
+                renderAvatars();
+            }
+            
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', endDrag);
+            document.removeEventListener('touchmove', dragTouch);
+            document.removeEventListener('touchend', endDrag);
+            draggedAvatar = null;
+        }
+
+        function isPointInRect(x, y, rect) {
+            return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+        }
+
+        // Actions sur les avatars
+        function embarkAvatar(avatarId) {
+            const avatar = state.avatars.find(a => a.id === avatarId);
+            if (!avatar) return;
+            
+            // Vérifier la capacité du train
+            const trainOccupancy = state.avatars.filter(a => a.location === 'train').length;
+            if (trainOccupancy >= state.trainCapacity) {
+                alert('Le train est complet!');
+                renderAvatars();
+                return;
+            }
+            
+            avatar.state = 'train';
+            avatar.location = 'train';
+            updateSystem();
+        }
+
+        function disembarkAvatar(avatarId) {
+            const avatar = state.avatars.find(a => a.id === avatarId);
+            if (!avatar) return;
+            
+            avatar.state = 'platform';
+            avatar.location = 'station';
+            updateSystem();
+        }
+
+        function sendToHotel(avatarId) {
+            const avatar = state.avatars.find(a => a.id === avatarId);
+            if (!avatar) return;
+            
+            avatar.state = 'hotel';
+            avatar.location = 'hotel';
+            updateSystem();
+        }
+
+        // Menu contextuel
+        function showContextMenu(e) {
+            e.preventDefault();
+            const avatarId = parseInt(e.currentTarget.getAttribute('data-avatar-id'));
+            const avatar = state.avatars.find(a => a.id === avatarId);
+            
+            if (!avatar) return;
+            
+            state.dom.contextMenu.style.display = 'block';
+            state.dom.contextMenu.style.left = `${e.pageX}px`;
+            state.dom.contextMenu.style.top = `${e.pageY}px`;
+            state.dom.contextMenu.setAttribute('data-avatar-id', avatarId);
+            
+            // Mettre à jour les options disponibles
+            updateContextMenuOptions(avatar);
+        }
+
+        function updateContextMenuOptions(avatar) {
+            const items = state.dom.contextMenu.querySelectorAll('.context-menu-item');
+            items.forEach(item => {
+                const action = item.getAttribute('data-action');
+                item.style.display = 'block';
+                
+                // Masquer les actions non pertinentes
+                if (action === 'embark' && avatar.location === 'train') {
+                    item.style.display = 'none';
+                } else if (action === 'disembark' && avatar.location !== 'train') {
+                    item.style.display = 'none';
+                } else if (action === 'hotel' && avatar.location === 'hotel') {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Événements pour les actions
+            items.forEach(item => {
+                item.onclick = () => {
+                    const avatarId = parseInt(state.dom.contextMenu.getAttribute('data-avatar-id'));
+                    const action = item.getAttribute('data-action');
+                    
+                    switch (action) {
+                        case 'embark': embarkAvatar(avatarId); break;
+                        case 'disembark': disembarkAvatar(avatarId); break;
+                        case 'hotel': sendToHotel(avatarId); break;
+                    }
+                    
+                    closeContextMenu();
+                };
+            });
+        }
+
+        function closeContextMenu() {
+            state.dom.contextMenu.style.display = 'none';
+        }
+
+        // Créer les sièges du train
+        function createTrainSeats() {
+            state.dom.trainSeats.innerHTML = '';
+            for (let i = 0; i < state.trainCapacity; i++) {
+                const seat = document.createElement('div');
+                seat.className = 'seat';
+                seat.setAttribute('data-seat-id', i);
+                state.dom.trainSeats.appendChild(seat);
+            }
+        }
+
+        // Mettre à jour l'interface
+        function updateUI() {
+            // Mettre à jour les compteurs
+            const trainCount = state.avatars.filter(a => a.location === 'train').length;
+            const hotelCount = state.avatars.filter(a => a.location === 'hotel').length;
+            
+            document.getElementById('trainCount').textContent = trainCount;
+            document.getElementById('hotelCount').textContent = hotelCount;
+            
+            // Mettre à jour l'occupation des sièges
+            document.querySelectorAll('.seat').forEach(seat => {
+                seat.classList.remove('occupied');
+            });
+            
+            state.avatars
+                .filter(a => a.location === 'train')
+                .forEach((avatar, index) => {
+                    const seat = document.querySelector(`[data-seat-id="${index}"]`);
+                    if (seat) {
+                        seat.classList.add('occupied');
+                        seat.textContent = avatar.emoji;
+                    }
+                });
+        }
+
+        function updateSystem() {
+            renderAvatars();
+            updateAvatarList();
+            updateUI();
+            saveToLocalStorage();
+        }
+
+        // Sauvegarde locale
+        function saveToLocalStorage() {
+            localStorage.setItem('trainDeVieState', JSON.stringify({
+                train: state.train,
+                avatars: state.avatars
+            }));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('trainDeVieState');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.train = { ...state.train, ...parsed.train };
+                state.avatars = parsed.avatars;
+            }
+        }
+
+        function resetSystem() {
+            if (confirm('Voulez-vous vraiment réinitialiser le système?')) {
+                state.train.position = 0;
+                state.train.isMoving = false;
+                state.train.currentStation = null;
+                state.train.nextStation = 0;
+                
+                state.avatars.forEach(avatar => {
+                    avatar.state = 'platform';
+                    avatar.location = 'station';
+                });
+                
+                updateSystem();
+                updateButtonText();
+            }
+        }
+
+        // Démarrer l'application
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            init();
+        });
+
+        // Sauvegarder avant de quitter
+        window.addEventListener('beforeunload', saveToLocalStorage);
+    </script>
+</body>
+</html>
